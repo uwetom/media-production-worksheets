@@ -54,7 +54,7 @@ Render to jpg and HD_1080
 
 ![grey box render settings](images/grey_render_settings_1.jpg)
 
-Reduce the Arnold render sampling
+Reduce the Arnold render sampling, for a high quality render you can increase these value, but be careful, if they are too high they will dramatically increase your render time
 
 ![grey box render settings 2](images/grey_render_settings_2.jpg)
 
