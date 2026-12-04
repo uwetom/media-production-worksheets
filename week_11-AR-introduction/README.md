@@ -15,13 +15,14 @@ First we want to create a new Unity project.
 
 - Open **Unity Hub**
 - Choose **Projects**
+- Choose **New project**
 - Create a new **AR Mobile** project ( you may need to download the template)
 
 ![mobile ar template button ](images/ar_mobile_template.jpg)
 
 This template will do a most of the setup for us, importing the correct packages, configuring the settings and adding some starter assets.
 
-The main package used is the **[AR foundation](https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@6.2/manual/index.html)**, I recomend you look at the documentation for support and ideas when creating your own project.
+The main package used is the **[AR foundation](https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@6.5/manual/index.html)**, I recomend you look at the documentation for support and ideas when creating your own project.
 
 ### Switch to Android
 
@@ -32,6 +33,8 @@ We are going to build to an **Android** mobile device so we need to switch the p
 ![switch profile button](images/switch_profile.jpg)
 
 ## 3. New Scene
+
+The template gives as basic scene, but we want to build one from scratch to understand how they are made.
 
 We can now Create our first AR scene
 
