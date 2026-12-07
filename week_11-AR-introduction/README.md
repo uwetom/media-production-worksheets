@@ -130,8 +130,11 @@ The cube should remain in place in the real world as you move around it.
 	- [Nefertiti](assets/nefertiti.unitypackage)   
 	- Build your scene to the tablet, it should be much quicker the 2nd time.   
 2. Replace the cube with another object that you have found on the Unity asset store or sketchfab.com and add it to your scene.    
+	- Test it in the simulator
 3. Add a new capsule or sphere to your scene. Create a realistic material from [https://freepbr.com/](https://freepbr.com/) add it to the capsule or sphere.   
-4. Add an animation to your object that automatically plays in the scene.   
+	- Build your scene to the tablet, it should be much quicker the 3rd time. 
+4. Add an animation to your object that automatically plays in the scene.  
+	- Build your scene to the tablet 
 
 ## References
 
