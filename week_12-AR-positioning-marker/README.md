@@ -13,9 +13,9 @@ You can carry on from last weeks worksheet, or make a new AR project like you di
 
 - Add an **XR Origin** and **AR Session** (hint: right click in the hierarchy and choose XR)
 
-![Add xr and ar session](images/xr_ar_session.jpg)
+![](images/xr_ar_session.jpg)
 
-- Save the scene.
+- Save the scene in a folder called "Scenes"
 
 ## 2. Tracked image
 

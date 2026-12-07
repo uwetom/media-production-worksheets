@@ -5,9 +5,9 @@
 
 Unity is already installed in the lab, but if you want it on your own machine follow the install guide
 
-[Unity install guide](../wk13-install_unity)
+[Unity install guide](../week_10-install_unity)
 
-You need version 6000.3.11f1, it will take 15 to 20 minutes to install.
+You need version 6000.3.19f1, it will take 15 to 20 minutes to install.
 
 ## 2. Create a new Project
 
@@ -53,7 +53,7 @@ This scene now needs some specific AR assets to work.
 We now want to add something to the scene
 
 - Add a simple cube
-- Resale it to 0.5
+- Change the scale to 0.5
 
 > [!NOTE]
 > Our AR scene will appear in the real world, so we are dealing with real world sizes, a brand new cube is 1m tall, so our cube will appear to be 0.5m.
@@ -96,7 +96,7 @@ Now that we have a basic AR project and scene and we have tested it to make sure
 We now want to check that it runs on a real device.
 
 ### Android Developer mode
-Before we build, we need to turn on **developer mode** on our Android device so that we copy our new app to it.
+Before we build, we need to turn on **developer mode** and then **allow USB debugging** on our Android device so that we copy our new app to it.
 
 The menus items may be in different, but the following video shows how to enable developer mode on most Android devices:
 
