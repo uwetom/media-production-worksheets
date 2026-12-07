@@ -1,9 +1,9 @@
 
-# Track an image
+# Track a plane
 
-Last week we learnt how to create a simple AR scene, how to test it in the simulator and build it to a real device.
+Previously we have learnt how to use a marker image to presisely place a 3D object in a scene.
 
-This week we will look into how to position our 3D scene at a specific location in the real world.
+In this worksheet we will detect flat surfaces and allow the user to place object where they touch the screen.
 
 ## 1. Create new scene
 
@@ -17,221 +17,228 @@ You can carry on from last weeks worksheet, or make a new AR project like you di
 
 - Save the scene.
 
-## 2. Tracked image
+## 2. AR Plane manager
 
-If we place the XR rig in the center or our scene, when we open it on a real device this will be location of the camera. 
+The XR Origin object helpfully already contains an **AR Plane Manager** to detect surfaces, we just need to add the plane prefab so we can see them.
 
-Last week we added other objects and positioned them relative to the XR rig so they appeared where we wanted.
+[<img src="images/yellow_planes.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=60611e68-da8d-44c8-93d1-b51900fa80a0)
 
-However, we want to create an experience in a specific location, so want to be able to decide exactly where object will appear in the real world, not just relative to where the user first opens the app.
+## 3. Create Prefab
 
-One way we can control where our objects appear is by using **tracked images**.
+We want to create a new object in our AR scene when the user touches the screen.
 
-This allows us to link virtual 3D objects to real images.
+First we need to make a object
 
-### Choose an image
+Download this flower Fbx file and add it to your assets folder
 
-The images can be anything we want, but for accurate tracking Unity recommends:
+[flower.fbx](assets/flower.fbx)
 
-> - Size must be at least 300 x 300 pixels
-> - Format must be PNG or JPG.
-> - Image should avoid repeated patterns.
-> -  Avoid images with that contain a large number of geometric features, or very few features (e.g. barcodes, QR codes, logos and other line art)
+(download raw file)
 
-> [!NOTE]
-> You can find more detailed recommendations here [ARCore tracked image recomendations](https://developers.google.com/ar/develop/augmented-images#unity-ar-foundation)
+Create a new empty object, add the flower as a child and turn it into a prefab
 
-> [!TIP]
-> Google has a tool that you can use to see the quality of your image [arcoreimg tool](https://developers.google.com/ar/develop/augmented-images/arcoreimg#macos)
+[<img src="images/flower.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=97e5ce79-dbc7-418f-82da-b51901056517)
 
-For todays session I have made a 10x10 cm image for you
 
-![sea tracking image](assets/sea10x10cm.jpg)
-[sea10x10.jpg](assets/sea10x10cm.jpg)
+## 4. Touch script
 
-- Download this image and drag it into your assets folder
+Now that we have our object,  we need a script to detect when a user touches the screen and create a new flower at that location.
 
-I have printed these out for use in the session.
+- Make a new script called "ARTouch" and save it in a scripts folder
 
-## 3. Tracked image manager
+- Delete the start function
 
-The tracked image manager component manages all the images we want to track.
+First we need to detect when the screen is touched and store the 2D position.
 
-- Add a tracked image manager component to your Rig
+- Add this to the Update function
 
-[<img src="images/tracked_imag_manager_video.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=9d6bb1d7-8616-40bb-9069-b32b00c41f36)
+```
+Vector2 position;
 
-Lastly, we need to add our new library to our tracked image manager so that it knows what images it is looking for.
+// Touchscreen
+if (Touchscreen.current != null &&
+    Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+{
+    position = Touchscreen.current.primaryTouch.position.ReadValue();
+}
+```
 
-- Drag the **ReferenceImageLibrary** onto the **Serialized Library** slot in your **AR Tracked Image Manager** component.
+We also need this to work in the simulator so need the mouse click location as well
 
-![Add tracked image library](images/serialized_lib.jpg)
+- Also add this to the Update function
 
-### 4. Import a 3D model
+```
+ // Mouse / AR Simulator
+else if (Mouse.current != null &&
+         Mouse.current.leftButton.wasPressedThisFrame)
+{
+    position = Mouse.current.position.ReadValue();
+}else{
+    return;
+}
+```
 
-We want a 3D object to appear on our tracked image.
+We can now create a raycast from the screen into the 3D scene and see if it hits anything. 
 
-- Download this fbx file and add it to your assets in Unity but do not add it to the scene.
-![turbine 3d model](images/turbine.jpg)
-[wind turbine model download](assets/turbine.fbx)
-( to dowload this model, click to open then click **Download raw file**)
+If it hits the AR plane, instantiate a new object at that location
 
-![download raw](images/download_raw.jpg)
+- Add this code to the update function
 
-We can now create a script to instantiate our 3D model onto the tracked image when it is found by the camera.
+```
+// list to contain raycast hits
+ List<ARRaycastHit> hits = new List<ARRaycastHit>();
 
-[<img src="images/tracked-image-script-video.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=a9c04acb-d421-4cdb-9c88-b32b00cc1ba9)
+// check if raycast hits ar plane
+if (raycastManager.Raycast(
+    position,
+    hits,
+    TrackableType.PlaneWithinPolygon))
+{
+// create new prefab
+    Instantiate(
+        raycastManager.raycastPrefab,
+        hits[0].pose.position,
+        hits[0].pose.rotation
+    );
+}
+```
 
-[AR foundation Documentation](https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@6.1/manual/features/image-tracking/artrackedimagemanager.html)
+Finally, make sure you have imported all the librarys we are using
 
-#### Finished Script
+- add this to the top of your file, above the class
 
-This is the finished script from the video, try to only use this if you get stuck.
 ```
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR.ARFoundation;
-using System.Collections.Generic;
 using UnityEngine.XR.ARSubsystems;
+using System.Collections.Generic;
+```
 
+Here is the completed script
 
-public class ImageTracker : MonoBehaviour
+```
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
+using System.Collections.Generic;
+
+public class ARTouch : MonoBehaviour
 {
+    public ARRaycastManager raycastManager;
 
-    [SerializeField]
-    ARTrackedImageManager m_ImageManager;
-    public GameObject turbinePrefab;
+    void Update()
+    {
+        Vector2 position;
 
-void OnEnable() => m_ImageManager.trackablesChanged.AddListener(OnChanged);
-
-void OnDisable() => m_ImageManager.trackablesChanged.RemoveListener(OnChanged);
-
-void OnChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
-{
-        foreach (var newImage in eventArgs.added)
+        // Touchscreen
+        if (Touchscreen.current != null &&
+            Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
         {
-            GameObject newObject = Instantiate(turbinePrefab);
-            newObject.transform.SetParent(newImage.transform, false);
-
-        // Handle added event
+            position = Touchscreen.current.primaryTouch.position.ReadValue();
         }
 
-    foreach (var updatedImage in eventArgs.updated)
-    {
-        // Handle updated event
-    }
+        // Mouse / AR Simulator
+        else if (Mouse.current != null &&
+                 Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            position = Mouse.current.position.ReadValue();
+        }
 
-    foreach (var removed in eventArgs.removed)
-    {
-        // Handle removed event
-        TrackableId removedImageTrackableId = removed.Key;
-        ARTrackedImage removedImage = removed.Value;
+        else
+        {
+            return;
+        }
+
+        List<ARRaycastHit> hits = new List<ARRaycastHit>();
+
+        if (raycastManager.Raycast(
+            position,
+            hits,
+            TrackableType.PlaneWithinPolygon))
+        {
+            Instantiate(
+                raycastManager.raycastPrefab,
+                hits[0].pose.position,
+                hits[0].pose.rotation
+            );
+        }
     }
 }
-
-}
-
 ```
 
+Now that we have the scrip add it to your 
 
-## 5. Test in the simulator
+## 5. Raycast
 
-You can now press play to test the scene in the simulator
+As you can see, the script references the **raycastManager**, helpfully, the XR Origin contains this component, we just need to hook everything up
 
-Helpfully the simulator has a simulated image, move aroud the scene until you see you turbine.
+- Drag the script onto the XR Origin object so that it appears bellow the raycast manger
 
-![simulator with turbine](images/simulator_with_turbine.jpg)
+- Drag you new Flower prefab into the **Raycast Prefab** slot
 
-## Adjust simulator
+![ar raycast component](images/ar_raycast.jpg)
 
-You may notice that the turbine is on its side.
+## 6. Test
 
-You can adjust the angle of the simulated image plane by editing the environment.
+You can now test the scene in the simulator and on a real device to check it all works
 
-[<img src="images/adjust_simulator.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=fe6c7413-df5e-4795-a889-b32b00e708e1)
+## 7. Optional - Hide plane
 
+Once your user has added a flower to the ground you may want to hide the original plane.
 
-## 6. Build
+- Add a new function in your script to hide all AR planes
 
-We can now build and test the scene on our device just like we did last week and try it with a real image.
+```
+void HidePlanes()
+{
+    foreach (var plane in FindObjectsByType<ARPlane>(FindObjectsSortMode.None))
+    {
+        plane.GetComponent<MeshRenderer>().enabled = false;
+    }
+}
+```
 
-- Build the scene to an device.
+- Call the function after you instantiate a new object
 
-If you point your camera at your image the model should appear.
-
-Make sure this works for you before you carry on to the next step.
-
-
-## 7. Sound
-
-- Play a sound when the prefab is instantiated
-	- Add an Audio source to the xr Origin and attach a sound to it.
-	- Use your existing script to play the sound when the tracked image is found.
-
-[pop sound to download](assets/pop.wav)
-
-Here is a solution if you get stuck:
+```
+// Existing code
+Instantiate(
+                raycastManager.raycastPrefab,
+                hits[0].pose.position,
+                hits[0].pose.rotation
+            );
+ ///
  
-[<img src="images/add_sound.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=4911b432-39b3-4772-b220-b3af01070cdb)
-
-## 8. Animation
-
-If you open up the turbine in the assets panel you can see it has an animation on it. 
-
-- Try to make the animation play in the scene.
-
-Here is a solution if you get stuck:
-
-[<img src="images/animated_turbine.jpg">](https://uwe.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=e11433f3-76e4-48e7-95fa-b3af010c5b96)
-
-
-## 9. More complex objects.
-
-We have just instantiated one prefab onto our tracked image, but that prefab can be as complex as we like.
-
-- **Right click** in the Hierarchy to create a new empty game object
-- Rename it "Turbine Environment"
-- Add multiple turbines, and maybe other shapes and objects to the new object.
-- Drag the object into the Assets panel to turn it into a prefab
-- Delete the object from the hierarchy
-- drag the new prefab onto the turbine prefab slot on your script
-- test the scene in the simulator
-
-
-## 10. multiple markers
-
-You can track multiple markers at the same time
-
-- Find and add another image to the library just like you did at the start of this worksheet. When you add them you can see they have a name.
-
-In your existing script you can use that name to instantiate different prefabs
-
-e.g.
-
-```
- void OnChanged(ARTrackedImagesChangedEventArgs eventArgs)
- {
- 	foreach (ARTrackedImage newImage in eventArgs.added)
- 	{
- 		// check to see the name of the tracked image ( you assigned this in the tracked image manager image library)
- 		if(newImage.referenceImage.name == "sea") {
- 			GameObject newObject = GameObject.Instantiate(turbinePrefab);
- 			newObject.transform.SetParent(newImage.transform, false);
-		} else if(newImage.referenceImage.name == "beach") {
-			GameObject newObject = GameObject.Instantiate(otherPrefab);
-			newObject.transform.SetParent(newImage.transform, false);
-		}
-	}
-}         
-
+ HidePlanes();
+            
 ```
 
-Unfortunately, the simulator currently does not allow you to specify the name of different images in the simulated environment, so you will need to test this on a device to see if it works.
+## 6. Optional - Randomise
 
+Each time a flower is created, randomise the scale so they all look different.
 
-## References
+- Create a variable to hold the newly instantiated object
 
-["Wind Turbine" (https://skfb.ly/6QZUA) by iedalton is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).](https://skfb.ly/6QZUA)
+```
+GameObject obj =  Instantiate(
+                raycastManager.raycastPrefab,
+                hits[0].pose.position,
+                hits[0].pose.rotation
+            );
+```
 
-[https://www.soundsnap.com/foley_toy_popper_pop_01](https://www.soundsnap.com/foley_toy_popper_pop_01)
+- Randomise the scale of the object  within a range
 
-[AR foundation Documentation](https://docs.unity3d.com/Packages/com.unity.xr.arfoundation@6.1/manual/index.html)
+```
+float randomScale = Random.Range(0.5f, 1.5f);
+obj.transform.localScale *= randomScale;
+```
+
+The object will be scaled from the origin, in the case of the flower this should be at the base so it always stays on the ground.
+
+## Asset References
+
+flower model
+[https://skfb.ly/6SqTA](https://skfb.ly/6SqTA)
