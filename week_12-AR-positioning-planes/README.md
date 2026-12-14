@@ -168,21 +168,24 @@ public class ARTouch : MonoBehaviour
 }
 ```
 
-Now that we have the scrip add it to your 
+Now that we have the script in the next step we will add it to your XR Origin game object.   
 
 ## 5. Raycast
 
 As you can see, the script references the **raycastManager**, helpfully, the XR Origin contains this component, we just need to hook everything up
 
-- Drag the script onto the XR Origin object so that it appears bellow the raycast manger
+- Drag the script onto the XR Origin game object so that it appears bellow the raycast manger (red below)   
 
-- Drag you new Flower prefab into the **Raycast Prefab** slot
+- Drag you new Flower prefab into the **Raycast Prefab** slot (red below)   
+
+- Drag the AR Raycast Manager into the Raycast Manager slot in the script (yellow below)   
 
 ![ar raycast component](images/ar_raycast.jpg)
 
 ## 6. Test
 
-You can now test the scene in the simulator and on a real device to check it all works
+You can now test / play the scene in the simulator and on a real device to check it all works.  
+Left click a plane to position the flower.
 
 ## 7. Optional - Hide plane
 
