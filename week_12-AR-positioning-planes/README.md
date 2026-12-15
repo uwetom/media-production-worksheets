@@ -184,59 +184,6 @@ As you can see, the script references the **raycastManager**, helpfully, the XR 
 
 You can now test the scene in the simulator and on a real device to check it all works
 
-## 7. Optional - Hide plane
-
-Once your user has added a flower to the ground you may want to hide the original plane.
-
-- Add a new function in your script to hide all AR planes
-
-```
-void HidePlanes()
-{
-    foreach (var plane in FindObjectsByType<ARPlane>(FindObjectsSortMode.None))
-    {
-        plane.GetComponent<MeshRenderer>().enabled = false;
-    }
-}
-```
-
-- Call the function after you instantiate a new object
-
-```
-// Existing code
-Instantiate(
-                raycastManager.raycastPrefab,
-                hits[0].pose.position,
-                hits[0].pose.rotation
-            );
- ///
- 
- HidePlanes();
-            
-```
-
-## 6. Optional - Randomise
-
-Each time a flower is created, randomise the scale so they all look different.
-
-- Create a variable to hold the newly instantiated object
-
-```
-GameObject obj =  Instantiate(
-                raycastManager.raycastPrefab,
-                hits[0].pose.position,
-                hits[0].pose.rotation
-            );
-```
-
-- Randomise the scale of the object  within a range
-
-```
-float randomScale = Random.Range(0.5f, 1.5f);
-obj.transform.localScale *= randomScale;
-```
-
-The object will be scaled from the origin, in the case of the flower this should be at the base so it always stays on the ground.
 
 ## Asset References
 
