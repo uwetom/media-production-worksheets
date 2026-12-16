@@ -82,7 +82,15 @@ We can now create a raycast from the screen into the 3D scene and see if it hits
 
 If it hits the AR plane, instantiate a new object at that location
 
-- Add this code to the update function
+First we need a reference to the raycastManager
+
+- Add this to the top of your class
+
+```
+  public ARRaycastManager raycastManager;
+```
+
+- Next add this code to the update function
 
 ```
 // list to contain raycast hits
